@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Marker's Office — English LK Handbook Escape Room</title>
+<style>
+  :root{
+    --bg:#0f1416;
+    --panel:#182023;
+    --panel-2:#1f2a2e;
+    --line:#2c3a3f;
+    --ink:#e6efec;
+    --muted:#93a8a4;
+    --accent:#2eb681;
+    --accent-dim:#1d7a56;
+    --warn:#e0a458;
+    --bad:#d3706a;
+    --font:"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font);
+    line-height:1.55;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+
+  header{
+    border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;
+    display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;
+  }
+  h1{font-size:1.35rem;margin:0;letter-spacing:.2px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .status{display:flex;gap:18px;align-items:center;font-size:.85rem;color:var(--muted)}
+  .status b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .toolbar{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin-bottom:14px;flex-wrap:wrap
+  }
+  .handbook{
+    font-size:.82rem;text-decoration:none;color:var(--ink);border:1px solid var(--accent-dim);
+    background:#12201a;padding:7px 14px;border-radius:99px;font-weight:600
+  }
+  .handbook:hover{border-color:var(--accent);color:var(--accent)}
+  .handbook::after{content:" ↗";color:var(--muted);font-weight:400}
+  .note{font-size:.78rem;color:var(--muted)}
+
+  .bar{height:6px;background:var(--panel-2);border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s ease}
+
+  .strip{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 26px}
+  .slot{
+    width:44px;height:52px;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:600;
+    color:var(--muted);position:relative;
+  }
+  .slot.filled{border-color:var(--accent);color:var(--accent);background:#14231d}
+  .slot small{position:absolute;top:3px;left:5px;font-size:.55rem;color:var(--muted);font-weight:400}
+
+  .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:14px;overflow:hidden}
+  .card.done{border-color:var(--accent-dim)}
+  .chead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+  .num{
+    flex:0 0 30px;height:30px;border-radius:50%;background:var(--panel-2);display:flex;
+    align-items:center;justify-content:center;font-size:.85rem;font-weight:600;color:var(--muted);
+    border:1px solid var(--line)
+  }
+  .card.done .num{background:var(--accent);color:#08130e;border-color:var(--accent)}
+  .ctitle{flex:1;font-weight:600;font-size:1rem}
+  .ctag{font-size:.72rem;color:var(--muted);font-weight:400;display:block;margin-top:1px}
+  .cstate{font-size:.78rem;color:var(--muted);white-space:nowrap}
+
+  .cbody{display:none;padding:0 16px 18px;border-top:1px solid var(--line)}
+  .card.open .cbody{display:block}
+
+  .flavour{color:var(--muted);font-style:italic;margin:14px 0 12px;font-size:.9rem}
+  .step{border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:0 0 11px}
+  .step b.lbl{color:var(--accent);font-size:.75rem;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px}
+  .step b{color:inherit;font-weight:700}
+  .cands{
+    display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px
+  }
+  .cands span{
+    border:1px solid var(--line);background:var(--panel-2);border-radius:5px;
+    padding:3px 9px;font-size:.85rem;color:var(--ink)
+  }
+  .rule{
+    margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;
+    background:var(--panel-2);font-size:.87rem
+  }
+  .rule b{color:var(--accent)}
+
+  .answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  input[type=text]{
+    flex:1;min-width:190px;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    padding:11px 13px;border-radius:7px;font-size:1rem;font-family:var(--font)
+  }
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  button{
+    background:var(--accent);color:#08130e;border:0;padding:11px 20px;border-radius:7px;
+    font-size:.95rem;font-weight:600;cursor:pointer;font-family:var(--font)
+  }
+  button:hover{background:#37cd93}
+  button:disabled{background:var(--panel-2);color:var(--muted);cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+  button.ghost:hover{color:var(--accent);border-color:var(--accent);background:transparent}
+
+  .hintrow{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .hint{display:none;margin-top:10px;padding:10px 13px;border-radius:7px;background:#231f18;
+        border:1px solid #4a3c27;color:#e8d6b6;font-size:.88rem}
+  .hint.show{display:block}
+
+  .msg{margin-top:10px;font-size:.9rem;display:none}
+  .msg.show{display:block}
+  .msg.ok{color:var(--accent)}
+  .msg.no{color:var(--bad)}
+
+  .reveal{margin-top:14px;padding:12px 14px;border:1px dashed var(--accent-dim);border-radius:8px;
+          background:#12201a;display:none}
+  .reveal.show{display:block}
+  .reveal .letter{font-size:1.6rem;font-weight:700;color:var(--accent);letter-spacing:2px}
+  .reveal .why{font-size:.85rem;color:var(--muted);margin-top:6px}
+
+  .final{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:20px;margin-top:26px}
+  .final.dim{opacity:.5}
+  .final h2{margin:0 0 6px;font-size:1.05rem;text-align:center}
+  .final p.lead{color:var(--muted);font-size:.9rem;margin:0 0 14px;text-align:center}
+  .final input{max-width:280px;text-align:center;letter-spacing:4px;text-transform:uppercase;font-weight:600}
+
+  .stage{display:none}
+  .stage.show{display:block}
+
+  .metaq{border-left:2px solid var(--accent-dim);padding:2px 0 2px 12px;margin:0 0 14px}
+  .metaq b.lbl{color:var(--accent);font-size:.75rem;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:3px}
+  .metaq b{color:var(--ink);font-weight:700}
+  .metaq input{max-width:120px;letter-spacing:0;text-transform:none}
+
+  .victory h2{color:var(--accent);font-size:1.3rem;text-align:center;margin-bottom:14px}
+  .victory blockquote{border-left:3px solid var(--accent);margin:16px 0;padding:4px 0 4px 14px;font-size:1.02rem}
+  .victory ul{color:var(--muted);font-size:.9rem;padding-left:20px}
+  .victory ul b{color:var(--ink)}
+  .scorebox{display:flex;gap:10px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+  .scorebox div{border:1px solid var(--line);border-radius:8px;padding:9px 18px;text-align:center;min-width:96px}
+  .scorebox b{display:block;font-size:1.25rem;color:var(--accent);font-variant-numeric:tabular-nums}
+  .scorebox small{color:var(--muted);font-size:.72rem}
+
+  footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}
+  footer a{color:var(--muted)}
+
+  #intro .card{padding:22px 20px}
+  #intro h2{margin:0 0 10px;font-size:1.1rem}
+  #intro p{font-size:.94rem}
+  #intro ol{font-size:.9rem;color:var(--muted);padding-left:20px}
+  #intro ol b{color:var(--ink)}
+  .hidden{display:none !important}
+
+  @media (max-width:520px){
+    .status{width:100%;justify-content:space-between}
+    .slot{width:36px;height:44px;font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>The Marker's <span>Office</span></h1>
+    <div class="sub">Eight locks. One handbook. No page numbers.</div>
+  </div>
+  <div class="status">
+    <div>Time <b id="clock">00:00</b></div>
+    <div>Locks <b><span id="solved">0</span>/8</b></div>
+    <div>Hints <b id="hints">0</b></div>
+  </div>
+</header>
+
+<!-- ================= INTRO ================= -->
+<section id="intro">
+  <div class="card">
+    <h2>You are locked in.</h2>
+    <p>Last afternoon before the exams go back. The door of the marking room has swung shut behind you, and the room holds two things: eight locked drawers, and a laptop with one website open.</p>
+    <p>Every drawer opens with one word. Every word can be worked out from that website, and from nothing else. No drawer tells you which page to go to. What each drawer gives you in return is <b>one letter, taken from a position the drawer names</b>. Eight letters, in the order of the drawers, are the code for the door.</p>
+    <ol>
+      <li><b>All eight drawers are unlocked from the start.</b> Work in any order. In a group of three, split up.</li>
+      <li><b>No page is named anywhere.</b> Use the menu or the search bar at the top of the handbook.</li>
+      <li>Most drawers need <b>two or three findings</b>, usually from different pages, before the answer is decided.</li>
+      <li>Read the <b>letter rule</b> at the bottom of every drawer. It is not always the first letter.</li>
+      <li>Two hints per drawer. Taking one is allowed and it is counted.</li>
+      <li>Answers are single words. Spelling counts, capitals do not.</li>
+    </ol>
+    <div class="answer">
+      <input type="text" id="team" placeholder="Team name (no real names, please)" maxlength="30">
+      <button id="startBtn">Enter the room</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="hidden">
+
+  <div class="toolbar">
+    <a class="handbook" href="https://smt-esz.github.io/lk-en-handbook/index.html" target="_blank" rel="noopener">Open the handbook</a>
+    <div class="note">This is the only link you get. Everything else you find yourself.</div>
+  </div>
+
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="strip" id="strip"></div>
+
+  <div id="cards"></div>
+
+  <div class="final dim" id="final">
+
+    <!-- stage 1: the code -->
+    <div class="stage show" id="stageCode">
+      <h2>The door</h2>
+      <p class="lead">Eight letters, in the order of the drawers. All eight locks must be open.</p>
+      <div class="answer" style="justify-content:center">
+        <input type="text" id="finalIn" placeholder="········" maxlength="12" disabled>
+        <button id="finalBtn" disabled>Try the door</button>
+      </div>
+      <div class="msg" id="finalMsg" style="text-align:center"></div>
+    </div>
+
+    <!-- stage 2: meta -->
+    <div class="stage" id="stageMeta">
+      <h2>The door opens onto a desk.</h2>
+      <p class="lead">Two scripts are lying on it, half marked, and a note: <i>“Finish these and you can go.”</i></p>
+
+      <div class="metaq">
+        <b class="lbl">Script one</b>
+        The language half of this task was marked <b>11</b> points, the content half <b>6</b> points. Simple weighting, the one the handbook sets out as a formula. How many grade points does the task get?
+        <div class="answer"><input type="text" id="meta1" placeholder="points" maxlength="6" autocomplete="off"></div>
+        <div class="msg" id="msgMeta1"></div>
+      </div>
+
+      <div class="metaq">
+        <b class="lbl">Script two</b>
+        Here the content is excellent and would be worth <b>14</b> points on its own. The language half, however, has been rated <i>ungenügend</i>. What is the highest number of grade points this task can now be given?
+        <div class="answer"><input type="text" id="meta2" placeholder="points" maxlength="6" autocomplete="off"></div>
+        <div class="msg" id="msgMeta2"></div>
+      </div>
+
+      <p style="text-align:center;margin:0"><button id="metaBtn">Hand them in</button></p>
+    </div>
+
+    <!-- stage 3: victory -->
+    <div class="stage victory" id="stageWin">
+      <h2>You are out.</h2>
+      <div class="scorebox">
+        <div><b id="wTime">–</b><small>time</small></div>
+        <div><b id="wHints">–</b><small>hints used</small></div>
+        <div><b>OPERATOR</b><small>the code</small></div>
+      </div>
+      <p>The code is the word the whole handbook turns around, because it is the one that decides what you are actually supposed to write.</p>
+      <blockquote>Doing the wrong operation is the most expensive mistake in a class exam. An analysis that only describes loses marks even when everything in it is true.</blockquote>
+      <p style="color:var(--muted);font-size:.9rem">And the two scripts on the desk: <b style="color:var(--ink)">9</b> and <b style="color:var(--ink)">3</b>. The first is arithmetic. The second is the rule that no amount of brilliant content can buy you out of a failed language half.</p>
+      <p style="color:var(--muted);font-size:.9rem">Eight places you now know how to find without being told:</p>
+      <ul>
+        <li><b>Operators</b> — what each task word demands, sorted by level of demand.</li>
+        <li><b>What actually gets asked</b> — the shape of the paper: A1, A2, B.</li>
+        <li><b>Stylistic devices</b> — grouped by what they work on, not alphabetically.</li>
+        <li><b>Mediation</b> — Part B, the one part with no choice at all.</li>
+        <li><b>Exams &amp; grading</b> — 60 / 40, the three language categories, the caps.</li>
+        <li><b>How to read my corrections</b> — every mark, every margin symbol, every colour.</li>
+        <li><b>Quoting and citing</b> — how long a quote may be before the rules change.</li>
+        <li><b>Political cartoons</b> — and the way an analysis of one is built.</li>
+      </ul>
+      <p style="text-align:center;margin-top:18px"><button class="ghost" id="againBtn">Play again</button></p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  Built for the English Advanced Course at Evangelisches Schulzentrum Bad Düben. Every answer can be worked out from the
+  <a href="https://smt-esz.github.io/lk-en-handbook/index.html" target="_blank" rel="noopener">English LK Handbook</a>.
+  Nothing you type here is stored or sent anywhere.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PUZZLES = [
+    {
+      title: "The drawer marked A1",
+      tag: "Two findings, two pages",
+      flavour: "A past paper lies open at Part A1. Two instructions, as there always are. Somebody has circled the first one and written in the margin: “this is not the one people get wrong, and they still get it wrong”.",
+      steps: [
+        ["The card in the drawer", "Five task words are printed on a card, and exactly one of them opens the lock."],
+        ["Condition 1", "It turns up among the task words that <b>typically open Part A1</b> of the written examination. Two of the five do."],
+        ["Condition 2", "It belongs to the <b>lowest of the three levels of demand</b>. Three of the five do."],
+        ["Condition 3", "Of the words that survive both conditions, take the one that <b>forbids detail</b> rather than demanding it."]
+      ],
+      cands: ["analyse","outline","state","describe","discuss"],
+      rule: "Letter for the door: the <b>1st</b> letter of your answer.",
+      accept: ["outline"],
+      letter: "O",
+      why: "outline · letter 1",
+      hints: [
+        "Do the levels of demand first, it removes two words in one go. Then check the remaining three against the table that describes the shape of the examination paper.",
+        "You are down to two, and they are the pair every course confuses. One says what something is like, at length. The other gives you the skeleton and stops."
+      ]
+    },
+    {
+      title: "The drawer with the cartoon",
+      tag: "Two findings, two pages",
+      flavour: "A cartoon is pinned inside the lid. A politician's nose has been drawn the length of his arm, and the queue of voters behind him runs off the edge of the paper.",
+      steps: [
+        ["Find", "The handbook sets out a cartoon analysis in strict steps. In the second of them you are asked to decode the caricature techniques: what has been blown out of proportion, and to what end."],
+        ["Combine", "That blowing-out-of-proportion has a name of its own among the stylistic devices, in the group of devices that work through <b>images</b> rather than through sound, structure or attitude."],
+        ["Rule out", "It is not irony, not satire, not symbol. And it is not the device in the same group that does the exact opposite."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>3rd</b> letter of your answer.",
+      accept: ["hyperbole"],
+      letter: "P",
+      why: "hyperbole · letter 3",
+      hints: [
+        "The stylistic devices page has four tables. You want the first one. Nine letters, and it is a word you have met in maths lessons as well.",
+        "Its opposite in the same table is understatement, the deliberate playing-down. You want the other direction: the deliberate overstatement."
+      ]
+    },
+    {
+      title: "The drawer with the German newspaper",
+      tag: "Two findings, two pages",
+      flavour: "A German newspaper article, roughly 600 words, and a note clipped to the top of it: “You are taking part in an international youth conference and write a short piece for the conference website.”",
+      steps: [
+        ["Find", "This is the one part of the written examination where the paper offers you <b>no choice at all</b>. Work out which part that is."],
+        ["Combine", "The handbook gives that task type a page of its own. On it you can check three things: your piece should come out at roughly a quarter of the length of the German source, you name the source at the start, and your own opinion has no place in it anywhere."],
+        ["Answer", "Name the task type. One word, and it is not <i>translation</i> and not <i>summary</i>."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>2nd</b> letter of your answer.",
+      accept: ["mediation"],
+      letter: "E",
+      why: "mediation · letter 2",
+      hints: [
+        "The paper has three parts. Two of them are marked together as the writing task. The third is the one you want, and the page about what actually gets asked names it in a heading.",
+        "It is the task that moves content from German into English for a named addressee, selecting only what that addressee needs. Nine letters."
+      ]
+    },
+    {
+      title: "The drawer with two scripts in it",
+      tag: "Three findings, two pages",
+      flavour: "Two marked scripts, side by side. The first is covered in straight lines. The second has almost none of those, but wavy ones on every second line. The second script got the lower grade and its writer cannot understand why.",
+      steps: [
+        ["Find", "Work out from the handbook what a <b>straight line</b> in the text means, and what a <b>wavy line</b> means. They are not the same kind of problem and the difference is the whole puzzle."],
+        ["Combine", "Now find the quality the second writer is short of. The handbook calls it the most misunderstood rule in the course."],
+        ["Check", "You have the right word if the handbook also tells you that this quality is decisive for grammar and lexis, and that no amount of correctness can make up for a lack of it."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>1st</b> letter of your answer.",
+      accept: ["range"],
+      letter: "R",
+      why: "range · letter 1",
+      hints: [
+        "The straight line marks an error. The wavy line marks something that is not an error at all. Once you have that, ask what quality the second script is missing.",
+        "On the grading page, look under the three language categories. There is a short section with a three-word heading. You want the first of those three words. Five letters."
+      ]
+    },
+    {
+      title: "The drawer that keeps saying it again",
+      tag: "One page, four candidates",
+      flavour: "A speech plays from a speaker somewhere in the wall, on a loop. It is not what comes back that matters here. It is where it sits.",
+      steps: [
+        ["Find", "One of the four tables of stylistic devices is about the way a text is <b>built</b>. Four devices in it all involve something coming back."],
+        ["Sort them", "One names the plain act of saying a thing again. One names the same grammatical shape used twice over. One names three elements in a row. The fourth is defined not by <b>what</b> comes back, but by <b>where</b> it sits."],
+        ["Answer", "The fourth one."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>1st</b> letter of your answer.",
+      accept: ["anaphora"],
+      letter: "A",
+      why: "anaphora · letter 1",
+      hints: [
+        "Three of the four are repetition, parallelism and rule of three. You want the one that is left over.",
+        "It is the very first row of that table, and its example is Churchill on the beaches and the landing grounds. Eight letters, beginning with <b>an</b>."
+      ]
+    },
+    {
+      title: "The drawer with the highlighter",
+      tag: "One page, read a whole table",
+      flavour: "A marking grid for the content half of a task. Five rows, one for each thing you might have been asked to write. Somebody has run a highlighter down the far right of every single row.",
+      steps: [
+        ["Find", "On the grading page, find the table that sets out what is judged in the <b>content</b> half. Its rows are summary, analysis, comment, creative writing and mediation."],
+        ["Combine", "Read all five rows <b>to the very end</b>. One and the same <b>single word</b> closes every one of them, whatever you happen to be writing. Two other things are also in all five rows, but neither of them is one word and neither of them comes last."],
+        ["Check", "Directly under the table the handbook names this word itself and adds that it earns marks in its own right on every task you will ever write in the course."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>2nd</b> letter of your answer.",
+      accept: ["structure"],
+      letter: "T",
+      why: "structure · letter 2",
+      hints: [
+        "It is the last thing named in each of the five rows. Do not stop reading a row after the first semicolon, and do not settle for <i>task fulfilment</i>: that is two words and it comes first, not last.",
+        "It is also hiding inside the third of the three language categories, the one called text organization. Nine letters."
+      ]
+    },
+    {
+      title: "The drawer with the blacked-out card",
+      tag: "Two findings, two pages",
+      flavour: "One card, two rules copied onto it in two different hands, from two different pages of the handbook. The number in both of them has been blacked out, and it is the same number both times.",
+      steps: [
+        ["Rule one", "In text production you may never take more than <b>▮</b> consecutive words unchanged from the source. Quotations you mark as such, and the topic vocabulary of the text, are exempt."],
+        ["Rule two", "A quotation of <b>▮</b> lines or more stops being put in quotation marks inside your sentence and is set off in an indented block of its own."],
+        ["Answer", "Find both rules, confirm the number is the same, and write it as an English <b>word</b>. A digit will not open anything."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>2nd</b> letter of your answer.",
+      accept: ["four"],
+      letter: "O",
+      why: "four · letter 2",
+      hints: [
+        "Rule one sits under a heading on the grading page that names the rule itself. Rule two is a short section on the citing page, between short quotations and citing the source.",
+        "It is larger than three and smaller than five. Write it out in letters."
+      ]
+    },
+    {
+      title: "The drawer with three hands on it",
+      tag: "One page, one small table",
+      flavour: "The last drawer holds a script from a real examination. One person has written down the right-hand margin, another down the left. Over the top of both sits a third set of marks, in a colour you would not expect anyone to own a pen in.",
+      steps: [
+        ["Find", "In the final examination up to three different people may write on your paper, and each of them has a colour of their own."],
+        ["Sort them", "The first is your own teacher. The second is a teacher from another school. The third turns up only when those two cannot agree, and it is that third person's mark that sets the final symbol."],
+        ["Answer", "The colour of the third."]
+      ],
+      cands: [],
+      rule: "Letter for the door: the <b>2nd</b> letter of your answer.",
+      accept: ["brown"],
+      letter: "R",
+      why: "brown · letter 2",
+      hints: [
+        "The corrections page has one very short table with only three rows in it. Find that table.",
+        "Not red, which is your own teacher, and not green, which comes from the other school. The third one is a colour nobody chooses."
+      ]
+    }
+  ];
+
+  var CODE = "OPERATOR";
+  var META1 = ["9","9.0","90","nine"];      // 11 x 0.6 + 6 x 0.4 = 9
+  var META2 = ["3","3.0","three"];          // the three-point cap
+
+  var state = { solved: [], hints: 0, started: null, timer: null, elapsed: "00:00" };
+
+  function $(id){ return document.getElementById(id); }
+
+  function scrollTo_(el, block){
+    if(el && typeof el.scrollIntoView === "function"){
+      try { el.scrollIntoView({behavior:"smooth", block: block || "start"}); }
+      catch(e){ el.scrollIntoView(); }
+    }
+  }
+
+  function norm(s){
+    return (s||"").toLowerCase().replace(/[‘’“”]/g,"").replace(/[^a-zäöüß]/g,"");
+  }
+  function normNum(s){
+    return (s||"").toLowerCase().replace(/\s/g,"").replace(",",".").replace(/points?$/,"");
+  }
+
+  /* ---------------- build ---------------- */
+  function buildStrip(){
+    var strip = $("strip"); strip.innerHTML = "";
+    for(var i=0;i<PUZZLES.length;i++){
+      var d = document.createElement("div");
+      d.className = "slot"; d.id = "slot"+i;
+      d.innerHTML = "<small>"+(i+1)+"</small><span>·</span>";
+      strip.appendChild(d);
+    }
+  }
+
+  function buildCards(){
+    var host = $("cards"); host.innerHTML = "";
+    PUZZLES.forEach(function(p,i){
+      var card = document.createElement("div");
+      card.className = "card"; card.id = "card"+i;
+
+      var stepsHtml = p.steps.map(function(s){
+        return '<div class="step"><b class="lbl">'+s[0]+'</b>'+s[1]+'</div>';
+      }).join("");
+
+      var candsHtml = (p.cands && p.cands.length)
+        ? '<div class="cands">'+p.cands.map(function(c){ return "<span>"+c+"</span>"; }).join("")+'</div>'
+        : "";
+
+      card.innerHTML =
+        '<div class="chead" data-i="'+i+'">'+
+          '<div class="num">'+(i+1)+'</div>'+
+          '<div class="ctitle">'+p.title+'<span class="ctag">'+p.tag+'</span></div>'+
+          '<div class="cstate" id="state'+i+'">open me</div>'+
+        '</div>'+
+        '<div class="cbody">'+
+          '<div class="flavour">'+p.flavour+'</div>'+
+          stepsHtml+
+          candsHtml+
+          '<div class="rule">'+p.rule+'</div>'+
+          '<div class="answer">'+
+            '<input type="text" id="in'+i+'" placeholder="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+            '<button data-check="'+i+'">Check</button>'+
+          '</div>'+
+          '<div class="msg" id="msg'+i+'"></div>'+
+          '<div class="hintrow">'+
+            '<button class="ghost" data-hint="'+i+'-0">Hint 1</button>'+
+            '<button class="ghost" data-hint="'+i+'-1">Hint 2</button>'+
+          '</div>'+
+          '<div class="hint" id="hint'+i+'-0">'+p.hints[0]+'</div>'+
+          '<div class="hint" id="hint'+i+'-1">'+p.hints[1]+'</div>'+
+          '<div class="reveal" id="rev'+i+'">'+
+            'Letter for the door: <span class="letter">'+p.letter+'</span>'+
+            '<div class="why">'+p.why+'</div>'+
+          '</div>'+
+        '</div>';
+
+      host.appendChild(card);
+    });
+  }
+
+  /* ---------------- interaction ---------------- */
+  function openCard(i){
+    var c = $("card"+i);
+    var wasOpen = c.classList.contains("open");
+    var all = document.querySelectorAll(".card");
+    for(var k=0;k<all.length;k++){ all[k].classList.remove("open"); }
+    if(!wasOpen){
+      c.classList.add("open");
+      var inp = $("in"+i);
+      if(inp && !state.solved[i]) setTimeout(function(){ try{inp.focus();}catch(e){} }, 120);
+    }
+  }
+
+  function check(i){
+    var raw = $("in"+i).value.trim();
+    var val = norm(raw);
+    var msg = $("msg"+i);
+    if(!raw) return;
+    if(!val){
+      msg.className = "msg show no";
+      msg.textContent = "The lock only takes letters. Write the answer as a word.";
+      return;
+    }
+    var ok = PUZZLES[i].accept.some(function(a){ return norm(a) === val; });
+    msg.className = "msg show " + (ok ? "ok" : "no");
+    if(ok){ msg.textContent = "Open."; solve(i); }
+    else { msg.textContent = "The drawer stays shut. One of the conditions is not met. Read them again, then take a hint."; }
+  }
+
+  function countSolved(){
+    var n=0; for(var i=0;i<PUZZLES.length;i++){ if(state.solved[i]) n++; } return n;
+  }
+
+  function solve(i){
+    if(state.solved[i]) return;
+    state.solved[i] = true;
+
+    $("card"+i).classList.add("done");
+    $("state"+i).textContent = "✓ " + PUZZLES[i].letter;
+    $("rev"+i).classList.add("show");
+    $("in"+i).disabled = true;
+
+    var slot = $("slot"+i);
+    slot.classList.add("filled");
+    slot.querySelector("span").textContent = PUZZLES[i].letter;
+
+    var count = countSolved();
+    $("solved").textContent = count;
+    $("barFill").style.width = (count/PUZZLES.length*100) + "%";
+
+    if(count === PUZZLES.length){
+      $("final").classList.remove("dim");
+      $("finalIn").disabled = false;
+      $("finalBtn").disabled = false;
+      setTimeout(function(){
+        scrollTo_($("final"), "center");
+        try{ $("finalIn").focus(); }catch(e){}
+      }, 450);
+    }
+  }
+
+  function showHint(i,h){
+    var el = $("hint"+i+"-"+h);
+    if(el.classList.contains("show")) return;
+    el.classList.add("show");
+    state.hints++;
+    $("hints").textContent = state.hints;
+  }
+
+  function tick(){
+    var s = Math.floor((Date.now()-state.started)/1000);
+    var m = Math.floor(s/60), r = s%60;
+    state.elapsed = (m<10?"0":"")+m+":"+(r<10?"0":"")+r;
+    $("clock").textContent = state.elapsed;
+  }
+
+  function start(){
+    var name = $("team").value.trim();
+    if(name){
+      document.querySelector("header .sub").textContent = "Team " + name + " · eight locks, no page numbers.";
+    }
+    $("intro").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    state.started = Date.now();
+    state.timer = setInterval(tick, 1000);
+    openCard(0);
+    try { window.scrollTo(0,0); } catch(e){}
+  }
+
+  function tryDoor(){
+    var val = norm($("finalIn").value);
+    var msg = $("finalMsg");
+    if(norm(CODE) === val){
+      $("stageCode").classList.remove("show");
+      $("stageMeta").classList.add("show");
+      scrollTo_($("final"));
+      try{ $("meta1").focus(); }catch(e){}
+    } else {
+      msg.className = "msg show no";
+      msg.textContent = "Nothing moves. Read your eight letters left to right, drawer 1 first, and check you took the right position in each word.";
+    }
+  }
+
+  function handIn(){
+    var a1 = normNum($("meta1").value);
+    var a2 = normNum($("meta2").value);
+    var ok1 = META1.indexOf(a1) > -1;
+    var ok2 = META2.indexOf(a2) > -1;
+
+    $("msgMeta1").className = "msg show " + (ok1 ? "ok" : "no");
+    $("msgMeta1").textContent = ok1 ? "Correct." :
+      (a1 ? "Not that. The handbook gives you the weighting as a formula. Multiply, then add." : "");
+    $("msgMeta2").className = "msg show " + (ok2 ? "ok" : "no");
+    $("msgMeta2").textContent = ok2 ? "Correct." :
+      (a2 ? "Not that. Multiplying is the wrong move here. There is a rule on the same page that overrides the arithmetic." : "");
+
+    if(ok1 && ok2){
+      clearInterval(state.timer);
+      $("wTime").textContent = state.elapsed;
+      $("wHints").textContent = state.hints;
+      $("stageMeta").classList.remove("show");
+      $("stageWin").classList.add("show");
+      scrollTo_($("stageWin"));
+    }
+  }
+
+  /* ---------------- wiring ---------------- */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(t.id === "startBtn"){ start(); return; }
+    if(t.id === "finalBtn"){ tryDoor(); return; }
+    if(t.id === "metaBtn"){ handIn(); return; }
+    if(t.id === "againBtn"){ location.reload(); return; }
+    if(t.hasAttribute && t.hasAttribute("data-check")){ check(+t.getAttribute("data-check")); return; }
+    if(t.hasAttribute && t.hasAttribute("data-hint")){
+      var parts = t.getAttribute("data-hint").split("-");
+      showHint(+parts[0], +parts[1]); return;
+    }
+    var head = t.closest ? t.closest(".chead") : null;
+    if(head){ openCard(+head.getAttribute("data-i")); }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    var t = e.target;
+    if(t.id === "team"){ start(); return; }
+    if(t.id === "finalIn"){ tryDoor(); return; }
+    if(t.id === "meta1" || t.id === "meta2"){ handIn(); return; }
+    if(t.id && /^in\d+$/.test(t.id)){ check(+t.id.slice(2)); }
+  });
+
+  buildStrip();
+  buildCards();
+})();
+</script>
+</body>
+</html>
